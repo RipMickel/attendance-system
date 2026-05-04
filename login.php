@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (is_logged_in()) {
     header('Location: admin.php');
     exit;
+   
 }
 ?>
 <!DOCTYPE html>

@@ -1,17 +1,16 @@
 <?php
 // ============================================================
-// config.php — Central configuration
-// EDIT the DB_* constants to match your InfinityFree setup
+// config.php — Central configuration (LOCALHOST)
 // ============================================================
 
-define('DB_HOST', 'sql200.infinityfree.com'); // your InfinityFree DB host
-define('DB_NAME', 'if0_00000000_attendance');  // your DB name
-define('DB_USER', 'if0_00000000');             // your DB username
-define('DB_PASS', 'YOUR_DB_PASSWORD');          // your DB password
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'attendance_db');
+define('DB_USER', 'root');
+define('DB_PASS', '');              // default XAMPP/WAMP: empty | Laragon: empty | MAMP: root
 define('DB_CHARSET', 'utf8mb4');
 
 // Base URL of your site (no trailing slash)
-define('BASE_URL', 'https://yourdomain.infinityfreeapp.com');
+define('BASE_URL', 'http://localhost/attendance-system');
 
 // Path to qrcodes folder (writable)
 define('QR_DIR', __DIR__ . '/qrcodes/');
@@ -23,8 +22,8 @@ define('APP_SESSION', 'att_sess');
 // Timezone
 date_default_timezone_set('Asia/Manila');
 
-// Error display: set to false on production
-define('DEBUG_MODE', false);
+// Error display: ON for local development
+define('DEBUG_MODE', true);
 if (DEBUG_MODE) {
     ini_set('display_errors', 1);
     error_reporting(E_ALL);
