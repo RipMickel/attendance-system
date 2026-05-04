@@ -1,0 +1,45 @@
+# =====================================================
+# .htaccess — QR Attendance System Security Rules
+# =====================================================
+
+Options -Indexes
+
+# Block direct access to sensitive directories
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Block access to vendor directory
+  RewriteRule ^vendor/ - [F,L]
+
+  # Block access to includes directory
+  RewriteRule ^includes/ - [F,L]
+
+  # Block access to raw SQL file
+  RewriteRule ^database\.sql$ - [F,L]
+
+  # Block access to composer files
+  RewriteRule ^composer\.(json|lock)$ - [F,L]
+</IfModule>
+
+# PHP settings (InfinityFree honours these)
+<IfModule mod_php7.c>
+  php_flag display_errors Off
+  php_value upload_max_filesize 10M
+  php_value post_max_size 10M
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-XSS-Protection "1; mode=block"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Cache static assets
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 1 week"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>

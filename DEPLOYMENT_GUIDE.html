@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Attendance System — Deployment Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a; --surface: #1e293b; --surface2: #243044;
+    --border: #334155; --accent: #38bdf8; --accent2: #818cf8;
+    --green: #4ade80; --yellow: #fbbf24; --red: #f87171;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --mono: 'Space Mono', monospace; --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--sans); background: var(--bg); color: var(--text);
+    line-height: 1.7; font-size: 16px;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border); padding: 3rem 2rem; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(56,189,248,.12) 0%, transparent 60%);
+  }
+  .header-tag {
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .18em; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 1rem;
+    background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.2);
+    display: inline-block; border-radius: 20px; padding: .3rem .9rem;
+  }
+  header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: .5rem; position: relative; }
+  header p { color: var(--muted); font-size: 1rem; position: relative; }
+
+  /* ── Layout ── */
+  .container { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.5rem; margin-bottom: 3rem;
+  }
+  .toc h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 1rem; font-family: var(--mono); }
+  .toc ol { padding-left: 1.4rem; }
+  .toc li { margin-bottom: .4rem; }
+  .toc a { color: var(--accent); text-decoration: none; font-size: .9rem; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* ── Sections ── */
+  .step {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 2rem; margin-bottom: 2rem; scroll-margin-top: 2rem;
+  }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(56,189,248,.15); border: 1px solid rgba(56,189,248,.3);
+    color: var(--accent); font-family: var(--mono); font-size: .8rem; font-weight: 700;
+    margin-right: .75rem; flex-shrink: 0;
+  }
+  .step-header { display: flex; align-items: center; margin-bottom: 1.25rem; }
+  .step h2 { font-size: 1.15rem; font-weight: 600; }
+
+  p { color: #cbd5e1; margin-bottom: .9rem; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: #020817; border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.1rem 1.25rem; font-family: var(--mono); font-size: .78rem;
+    line-height: 1.65; color: #94a3b8; overflow-x: auto; margin: 1rem 0;
+    position: relative;
+  }
+  pre .c { color: #475569; } /* comments */
+  pre .k { color: var(--accent2); } /* keywords */
+  pre .s { color: var(--green); } /* strings */
+  pre .n { color: var(--accent); } /* names/constants */
+  code { font-family: var(--mono); font-size: .82em; background: rgba(56,189,248,.1); color: var(--accent); border-radius: 4px; padding: .1em .35em; }
+
+  /* ── Callouts ── */
+  .callout {
+    border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0;
+    display: flex; gap: .75rem; align-items: flex-start; font-size: .875rem; line-height: 1.6;
+  }
+  .callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: .05rem; }
+  .callout.info { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.2); color: #bae6fd; }
+  .callout.warn { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.2); color: #fef3c7; }
+  .callout.success { background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.2); color: #bbf7d0; }
+  .callout.danger { background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.2); color: #fecaca; }
+
+  /* ── File tree ── */
+  .file-tree {
+    background: #020817; border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.25rem; font-family: var(--mono); font-size: .78rem;
+    line-height: 1.8; margin: 1rem 0;
+  }
+  .ft-dir { color: var(--accent); }
+  .ft-file { color: #94a3b8; }
+  .ft-note { color: #475569; }
+
+  /* ── Table ── */
+  table { width: 100%; border-collapse: collapse; font-size: .875rem; margin: 1rem 0; }
+  th { background: var(--surface2); padding: .7rem 1rem; text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  td { padding: .7rem 1rem; border-top: 1px solid var(--border); color: #cbd5e1; vertical-align: top; }
+  td code { white-space: nowrap; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+
+  /* ── Badge ── */
+  .badge { display: inline-block; border-radius: 20px; padding: .15rem .6rem; font-size: .72rem; font-weight: 700; font-family: var(--mono); }
+  .badge-blue { background: rgba(56,189,248,.15); color: var(--accent); }
+  .badge-green { background: rgba(74,222,128,.15); color: var(--green); }
+  .badge-yellow { background: rgba(251,191,36,.15); color: var(--yellow); }
+
+  ol.steps { padding-left: 1.5rem; }
+  ol.steps li { margin-bottom: .6rem; color: #cbd5e1; }
+  ol.steps li strong { color: var(--text); }
+  ul.bullets { padding-left: 1.5rem; }
+  ul.bullets li { margin-bottom: .45rem; color: #cbd5e1; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 2rem; border-top: 1px solid var(--border); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Deployment Guide v1.0</div>
+  <h1>QR Code Attendance System</h1>
+  <p>Complete setup guide for InfinityFree hosting · PHP + MySQL + Composer</p>
+</header>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#overview">System Overview</a></li>
+      <li><a href="#file-structure">File Structure</a></li>
+      <li><a href="#prerequisites">Prerequisites</a></li>
+      <li><a href="#step-composer">Step 1 — Install Composer Dependencies (Locally)</a></li>
+      <li><a href="#step-db">Step 2 — Create MySQL Database on InfinityFree</a></li>
+      <li><a href="#step-config">Step 3 — Configure config.php</a></li>
+      <li><a href="#step-upload">Step 4 — Upload Files via FileZilla (FTP)</a></li>
+      <li><a href="#step-sql">Step 5 — Import the Database Schema</a></li>
+      <li><a href="#step-test">Step 6 — Test the System</a></li>
+      <li><a href="#usage">Using the System</a></li>
+      <li><a href="#troubleshoot">Troubleshooting</a></li>
+      <li><a href="#security">Security Checklist</a></li>
+    </ol>
+  </div>
+
+  <!-- Overview -->
+  <div class="step" id="overview">
+    <div class="step-header">
+      <span class="step-num">✦</span>
+      <h2>System Overview</h2>
+    </div>
+    <p>This is a complete PHP-based QR Code Attendance System. Users can only mark attendance by scanning a QR code — no manual entry without the code is possible.</p>
+    <table>
+      <tr><th>Feature</th><th>Detail</th></tr>
+      <tr><td>QR Generation</td><td><code>endroid/qr-code</code> v4 — unique token per session</td></tr>
+      <tr><td>Database</td><td>MySQL/MariaDB · 4 tables: admins, sessions, users, attendance</td></tr>
+      <tr><td>Duplicate prevention</td><td>Unique constraint on (session_id, user_id) and (session_id, guest_email)</td></tr>
+      <tr><td>Excel export</td><td><code>phpoffice/phpspreadsheet</code> → styled .xlsx download</td></tr>
+      <tr><td>Admin login</td><td>PHP <code>password_hash()</code> / <code>password_verify()</code></td></tr>
+      <tr><td>Hosting</td><td>InfinityFree (PHP 7.4+, MySQL, FTP)</td></tr>
+    </table>
+
+    <p style="margin-top:1rem"><strong>Flow:</strong> Admin creates session → QR code is generated → Students scan QR on phone → Fill name + email → System records attendance with timestamp → Admin views/exports records.</p>
+  </div>
+
+  <!-- File structure -->
+  <div class="step" id="file-structure">
+    <div class="step-header">
+      <span class="step-num">✦</span>
+      <h2>File Structure</h2>
+    </div>
+    <p>After following all steps, your project folder should look like this:</p>
+    <div class="file-tree">
+<span class="ft-dir">attendance-system/</span>
+├── <span class="ft-file">index.php</span>        <span class="ft-note"># redirects to login/dashboard</span>
+├── <span class="ft-file">login.php</span>        <span class="ft-note"># admin login page</span>
+├── <span class="ft-file">admin.php</span>        <span class="ft-note"># main dashboard, create sessions</span>
+├── <span class="ft-file">scan.php</span>         <span class="ft-note"># public check-in page (users land here)</span>
+├── <span class="ft-file">records.php</span>      <span class="ft-note"># view attendance records</span>
+├── <span class="ft-file">export.php</span>       <span class="ft-note"># triggers XLSX download</span>
+├── <span class="ft-file">logout.php</span>       <span class="ft-note"># destroys admin session</span>
+├── <span class="ft-file">config.php</span>       <span class="ft-note"># ← EDIT THIS: DB credentials + BASE_URL</span>
+├── <span class="ft-file">composer.json</span>    <span class="ft-note"># dependency definitions</span>
+├── <span class="ft-file">database.sql</span>     <span class="ft-note"># import this into phpMyAdmin</span>
+├── <span class="ft-file">.htaccess</span>        <span class="ft-note"># security rules</span>
+├── <span class="ft-dir">includes/</span>
+│   ├── <span class="ft-file">auth.php</span>     <span class="ft-note"># login helpers</span>
+│   ├── <span class="ft-file">qr_helper.php</span>    <span class="ft-note"># QR generation functions</span>
+│   └── <span class="ft-file">export_helper.php</span> <span class="ft-note"># Excel export functions</span>
+├── <span class="ft-dir">qrcodes/</span>         <span class="ft-note"># generated QR PNG images (auto-created)</span>
+└── <span class="ft-dir">vendor/</span>          <span class="ft-note"># Composer packages (generated locally)</span>
+    └── ...
+    </div>
+    <div class="callout warn">
+      <span class="callout-icon">⚠</span>
+      <span>You must run <code>composer install</code> locally on your computer first, then upload the entire <code>vendor/</code> folder. InfinityFree does not support running Composer directly.</span>
+    </div>
+  </div>
+
+  <!-- Prerequisites -->
+  <div class="step" id="prerequisites">
+    <div class="step-header">
+      <span class="step-num">0</span>
+      <h2>Prerequisites</h2>
+    </div>
+    <p>Before you start, make sure you have these installed on your <strong>local computer</strong>:</p>
+    <table>
+      <tr><th>Tool</th><th>Where to get it</th><th>Used for</th></tr>
+      <tr><td>PHP 7.4+</td><td>php.net/downloads or XAMPP/Laragon</td><td>Running Composer</td></tr>
+      <tr><td>Composer</td><td>getcomposer.org</td><td>Installing PHP packages</td></tr>
+      <tr><td>FileZilla</td><td>filezilla-project.org</td><td>FTP upload to InfinityFree</td></tr>
+      <tr><td>InfinityFree account</td><td>infinityfree.com (free)</td><td>Hosting + MySQL</td></tr>
+    </table>
+  </div>
+
+  <!-- Step 1: Composer -->
+  <div class="step" id="step-composer">
+    <div class="step-header">
+      <span class="step-num">1</span>
+      <h2>Install Composer Dependencies (Locally)</h2>
+    </div>
+    <p>Open a terminal/command prompt in the <code>attendance-system/</code> folder and run:</p>
+    <pre>composer install --no-dev --optimize-autoloader</pre>
+    <p>This will create a <code>vendor/</code> directory with all required packages. This takes 1–3 minutes.</p>
+    <div class="callout success">
+      <span class="callout-icon">✓</span>
+      <span>After completion you'll see <code>vendor/autoload.php</code>, <code>vendor/endroid/</code>, and <code>vendor/phpoffice/</code> directories. This confirms success.</span>
+    </div>
+    <p>The two main packages installed:</p>
+    <ul class="bullets">
+      <li><strong>endroid/qr-code</strong> — generates PNG QR code images with custom colors and high error correction</li>
+      <li><strong>phpoffice/phpspreadsheet</strong> — creates styled multi-column XLSX files for export</li>
+    </ul>
+  </div>
+
+  <!-- Step 2: DB -->
+  <div class="step" id="step-db">
+    <div class="step-header">
+      <span class="step-num">2</span>
+      <h2>Create MySQL Database on InfinityFree</h2>
+    </div>
+    <ol class="steps">
+      <li>Log in to your InfinityFree account at <strong>app.infinityfree.com</strong></li>
+      <li>Click your hosting account → go to <strong>Control Panel</strong></li>
+      <li>In the control panel, find and click <strong>MySQL Databases</strong></li>
+      <li>Under "Create a Database", enter a name like <code>attendance</code> and click <strong>Create Database</strong></li>
+      <li>Note your full database name — InfinityFree prefixes it with your account ID, e.g. <code>if0_12345678_attendance</code></li>
+      <li>Under "MySQL Users", create a user (or use the existing one) and <strong>note the username and password</strong></li>
+      <li>Add the user to the database with <strong>All Privileges</strong></li>
+      <li>Find your <strong>MySQL Hostname</strong> in the control panel (usually something like <code>sql200.infinityfree.com</code>)</li>
+    </ol>
+    <div class="callout info">
+      <span class="callout-icon">ℹ</span>
+      <span>Write down: DB Hostname, DB Name, DB Username, DB Password. You will need all four for <code>config.php</code>.</span>
+    </div>
+  </div>
+
+  <!-- Step 3: Config -->
+  <div class="step" id="step-config">
+    <div class="step-header">
+      <span class="step-num">3</span>
+      <h2>Configure config.php</h2>
+    </div>
+    <p>Open <code>config.php</code> in a text editor and update these lines with your InfinityFree values:</p>
+    <pre><span class="k">define</span>(<span class="s">'DB_HOST'</span>, <span class="s">'sql200.infinityfree.com'</span>);  <span class="c">// ← your MySQL hostname</span>
+<span class="k">define</span>(<span class="s">'DB_NAME'</span>, <span class="s">'if0_12345678_attendance'</span>);   <span class="c">// ← your full DB name</span>
+<span class="k">define</span>(<span class="s">'DB_USER'</span>, <span class="s">'if0_12345678'</span>);             <span class="c">// ← your DB username</span>
+<span class="k">define</span>(<span class="s">'DB_PASS'</span>, <span class="s">'your_actual_password'</span>);      <span class="c">// ← your DB password</span>
+
+<span class="c">// Your site URL — no trailing slash!</span>
+<span class="k">define</span>(<span class="s">'BASE_URL'</span>, <span class="s">'https://yourdomain.infinityfreeapp.com'</span>);</pre>
+    <div class="callout warn">
+      <span class="callout-icon">⚠</span>
+      <span>Make sure <code>BASE_URL</code> exactly matches your InfinityFree subdomain (e.g. <code>https://myattendance.infinityfreeapp.com</code>). This is embedded inside every QR code.</span>
+    </div>
+  </div>
+
+  <!-- Step 4: Upload -->
+  <div class="step" id="step-upload">
+    <div class="step-header">
+      <span class="step-num">4</span>
+      <h2>Upload Files via FileZilla (FTP)</h2>
+    </div>
+    <p>Get your FTP credentials from InfinityFree Control Panel → <strong>FTP Accounts</strong>.</p>
+    <ol class="steps">
+      <li>Open FileZilla and connect: <strong>Host</strong> = your FTP hostname, <strong>Port</strong> = 21</li>
+      <li>On the right panel, navigate to <code>htdocs/</code> (this is your web root)</li>
+      <li>On the left panel, navigate to your local <code>attendance-system/</code> folder</li>
+      <li>Select <strong>all files and folders</strong> and drag them into <code>htdocs/</code></li>
+      <li>Wait for the upload to complete — the <code>vendor/</code> folder has many small files and may take 5–15 minutes</li>
+    </ol>
+    <div class="callout info">
+      <span class="callout-icon">ℹ</span>
+      <span><strong>Tip:</strong> Use FileZilla's <em>Transfer → Process Queue</em> and set it to 8 simultaneous connections (Edit → Settings → Transfers) to speed up the vendor upload.</span>
+    </div>
+    <div class="callout warn">
+      <span class="callout-icon">⚠</span>
+      <span>After uploading, set the <code>qrcodes/</code> folder permissions to <strong>755</strong> in FileZilla: right-click the folder → File Permissions → enter 755.</span>
+    </div>
+  </div>
+
+  <!-- Step 5: SQL -->
+  <div class="step" id="step-sql">
+    <div class="step-header">
+      <span class="step-num">5</span>
+      <h2>Import the Database Schema</h2>
+    </div>
+    <ol class="steps">
+      <li>In InfinityFree Control Panel, click <strong>phpMyAdmin</strong></li>
+      <li>Select your database from the left sidebar</li>
+      <li>Click the <strong>Import</strong> tab at the top</li>
+      <li>Click <strong>Choose File</strong> and select <code>database.sql</code> from your local folder</li>
+      <li>Click <strong>Go</strong> to import</li>
+      <li>You should see a green success message and 4 tables created: <code>admins</code>, <code>sessions</code>, <code>attendance</code>, <code>users</code></li>
+    </ol>
+    <div class="callout success">
+      <span class="callout-icon">✓</span>
+      <span>The SQL file also creates a default admin account: username <code>admin</code>, password <code>Admin@1234</code>. Change this password after your first login!</span>
+    </div>
+  </div>
+
+  <!-- Step 6: Test -->
+  <div class="step" id="step-test">
+    <div class="step-header">
+      <span class="step-num">6</span>
+      <h2>Test the System</h2>
+    </div>
+    <ol class="steps">
+      <li>Visit <code>https://yourdomain.infinityfreeapp.com</code> — you should be redirected to the login page</li>
+      <li>Log in with <code>admin</code> / <code>Admin@1234</code></li>
+      <li>Create a test session with a valid time window (e.g. now to 1 hour from now)</li>
+      <li>A QR code PNG is generated and shown in the sessions table</li>
+      <li>On your phone, open a QR scanner or camera app and scan the QR</li>
+      <li>You should be taken to the check-in form at <code>scan.php?token=...</code></li>
+      <li>Fill in name + email and submit — you should see the green success screen</li>
+      <li>Try scanning again with the same email — you should see the "Already Checked In" message</li>
+      <li>Back in the admin panel, click <strong>View</strong> on the session to see the attendance record</li>
+      <li>Click <strong>Export</strong> to download an XLSX file</li>
+    </ol>
+  </div>
+
+  <!-- Usage -->
+  <div class="step" id="usage">
+    <div class="step-header">
+      <span class="step-num">✦</span>
+      <h2>Using the System Day-to-Day</h2>
+    </div>
+    <table>
+      <tr><th>Task</th><th>How</th></tr>
+      <tr><td>Create a session</td><td>Admin → Dashboard → fill title + time window → click "Generate QR"</td></tr>
+      <tr><td>Display QR for students</td><td>Click the QR thumbnail → opens full-size PNG → project on screen or print</td></tr>
+      <tr><td>Student check-in</td><td>Student scans QR with phone camera → fills name + email → submits</td></tr>
+      <tr><td>View attendance</td><td>Admin → Records → filter by session → live search by name/email</td></tr>
+      <tr><td>Export to Excel</td><td>Admin → Records → click "Export XLSX" (or export individual session)</td></tr>
+      <tr><td>Download QR image</td><td>Dashboard → click "↓ QR" button next to session</td></tr>
+      <tr><td>Delete a session</td><td>Dashboard → Delete button (also removes all attendance for that session)</td></tr>
+    </table>
+
+    <hr>
+
+    <p><strong>Adding pre-registered users</strong> (optional): Insert rows into the <code>users</code> table via phpMyAdmin with name, email, and student_id. When a pre-registered email is used to check in, the system links the attendance to the user record instead of creating a guest entry.</p>
+  </div>
+
+  <!-- Troubleshoot -->
+  <div class="step" id="troubleshoot">
+    <div class="step-header">
+      <span class="step-num">✦</span>
+      <h2>Troubleshooting</h2>
+    </div>
+    <table>
+      <tr><th>Problem</th><th>Solution</th></tr>
+      <tr><td>Blank white page</td><td>Enable <code>DEBUG_MODE</code> in config.php temporarily to see errors</td></tr>
+      <tr><td>Database connection error</td><td>Double-check DB_HOST, DB_NAME, DB_USER, DB_PASS in config.php</td></tr>
+      <tr><td>QR code not generating</td><td>Check that <code>qrcodes/</code> folder has 755 permissions and is writable</td></tr>
+      <tr><td>QR scan goes to wrong URL</td><td>Make sure BASE_URL in config.php matches your actual domain exactly</td></tr>
+      <tr><td>"Class not found" errors</td><td>Ensure vendor/ was uploaded completely — re-upload if needed</td></tr>
+      <tr><td>Export produces empty file</td><td>Check PHP memory limit — PhpSpreadsheet needs ~32MB; contact host if needed</td></tr>
+      <tr><td>500 Internal Server Error</td><td>Check .htaccess syntax; try renaming it to test if it's the cause</td></tr>
+      <tr><td>Session expired quickly</td><td>InfinityFree has short PHP session timeout; this is normal — just log back in</td></tr>
+    </table>
+  </div>
+
+  <!-- Security -->
+  <div class="step" id="security">
+    <div class="step-header">
+      <span class="step-num">✦</span>
+      <h2>Security Checklist</h2>
+    </div>
+    <ul class="bullets">
+      <li>☐ <strong>Change the default admin password</strong> immediately via phpMyAdmin — run: <code>UPDATE admins SET password='[hash]' WHERE username='admin'</code> (use <code>password_hash()</code> in PHP to generate hash)</li>
+      <li>☐ Set <code>DEBUG_MODE</code> to <code>false</code> in config.php on production</li>
+      <li>☐ Confirm <code>.htaccess</code> is uploaded and blocking access to <code>/vendor/</code> and <code>/includes/</code></li>
+      <li>☐ Use HTTPS (InfinityFree provides a free SSL certificate — enable it in the control panel)</li>
+      <li>☐ Ensure <code>qrcodes/</code> is 755 (not 777)</li>
+      <li>☐ Do not store the <code>database.sql</code> file in the web root after import (delete it or move it out)</li>
+      <li>☐ Set session time windows tightly — don't leave QR codes valid for days</li>
+    </ul>
+
+    <div class="callout danger">
+      <span class="callout-icon">🔒</span>
+      <span>Never commit config.php with real DB credentials to a public GitHub repository. Add <code>config.php</code> to your <code>.gitignore</code> file.</span>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  QR Attendance System · Built with PHP + endroid/qr-code + phpoffice/phpspreadsheet · Deployment Guide v1.0
+</footer>
+
+</body>
+</html>
